@@ -1,0 +1,5 @@
+{
+  "name": "ContentPath",
+  "description": "A mobile-first content posting assistant to help plan, create, schedule, and track content for platforms like LinkedIn.",
+  "requestFramePermissions": []
+}
