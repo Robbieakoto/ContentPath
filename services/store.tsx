@@ -11,6 +11,7 @@ interface AppState {
   deleteIdea: (id: string) => void;
   deleteDraft: (id: string) => void;
   convertToDraft: (ideaId: string) => string;
+  scheduleIdea: (ideaId: string, scheduledDate: number, platform: Platform) => string;
   addEngagementLog: (log: EngagementLog) => void;
   getUpcomingPosts: () => Draft[];
   createDraftFromTemplate: (title: string, content: string, category: ContentCategory, platform: Platform) => string;
@@ -159,6 +160,25 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children, userId }) =>
     return newDraft.id;
   };
 
+  const scheduleIdea = (ideaId: string, scheduledDate: number, platform: Platform): string => {
+    const idea = ideas.find(i => i.id === ideaId);
+    if (!idea) throw new Error("Idea not found");
+
+    const newDraft: Draft = {
+      ...idea,
+      id: crypto.randomUUID(), // Generate a new ID for the draft so it doesn't conflict with the idea
+      content: '',
+      lastEdited: Date.now(),
+      status: ContentStatus.SCHEDULED,
+      scheduledDate,
+      platform,
+    };
+    
+    setDrafts(prev => [newDraft, ...prev]);
+    // Do not delete idea here to keep it in 'My ideas' tab for reminder purposes
+    return newDraft.id;
+  };
+
   const createDraftFromTemplate = (title: string, content: string, category: ContentCategory, platform: Platform): string => {
      const newDraft: Draft = {
       id: crypto.randomUUID(),
@@ -223,6 +243,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children, userId }) =>
       deleteIdea,
       deleteDraft,
       convertToDraft,
+      scheduleIdea,
       addEngagementLog,
       getUpcomingPosts,
       createDraftFromTemplate,

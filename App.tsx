@@ -9,11 +9,48 @@ import { Editor } from './views/Editor';
 import { CalendarView } from './views/Calendar';
 import { EngagementTracker } from './views/Engagement';
 import { AuthView } from './views/Auth';
-import { Settings, LogOut, User as UserIcon, Moon, Sun } from 'lucide-react';
+import { Settings, LogOut, User as UserIcon, Moon, Sun, Calendar } from 'lucide-react';
 
 const SettingsView = () => {
     const { user, logout } = useAuth();
     const { isDarkMode, toggleTheme } = useTheme();
+    const [isGoogleConnected, setIsGoogleConnected] = useState(!!localStorage.getItem('google_calendar_tokens'));
+
+    const handleConnectGoogle = async () => {
+        try {
+            const redirectUri = `${window.location.origin}/api/auth/google/callback`;
+            const response = await fetch(`/api/auth/google/url?redirect_uri=${encodeURIComponent(redirectUri)}`);
+            if (!response.ok) throw new Error('Failed to get auth URL');
+            const { url } = await response.json();
+
+            const authWindow = window.open(url, 'oauth_popup', 'width=600,height=700');
+            if (!authWindow) {
+                alert('Please allow popups for this site to connect your account.');
+            }
+        } catch (error) {
+            console.error('OAuth error:', error);
+            alert('Failed to initiate Google Calendar connection.');
+        }
+    };
+
+    const handleDisconnectGoogle = () => {
+        localStorage.removeItem('google_calendar_tokens');
+        setIsGoogleConnected(false);
+    };
+
+    useEffect(() => {
+        const handleMessage = (event: MessageEvent) => {
+            if (!event.origin.endsWith('.run.app') && !event.origin.includes('localhost')) {
+                return;
+            }
+            if (event.data?.type === 'GOOGLE_AUTH_SUCCESS') {
+                localStorage.setItem('google_calendar_tokens', JSON.stringify(event.data.tokens));
+                setIsGoogleConnected(true);
+            }
+        };
+        window.addEventListener('message', handleMessage);
+        return () => window.removeEventListener('message', handleMessage);
+    }, []);
     
     return (
         <div className="p-6 max-w-2xl mx-auto">
@@ -47,6 +84,28 @@ const SettingsView = () => {
                         >
                             <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all duration-300 ${isDarkMode ? 'left-7' : 'left-1'}`}></div>
                         </button>
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
+                        <span className="text-slate-700 dark:text-slate-200 font-medium flex items-center gap-2">
+                            <Calendar className="w-4 h-4" />
+                            Google Calendar
+                        </span>
+                        {isGoogleConnected ? (
+                            <button 
+                                onClick={handleDisconnectGoogle}
+                                className="px-4 py-1.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 rounded-lg transition-colors"
+                            >
+                                Disconnect
+                            </button>
+                        ) : (
+                            <button 
+                                onClick={handleConnectGoogle}
+                                className="px-4 py-1.5 text-sm font-medium text-primary bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 rounded-lg transition-colors"
+                            >
+                                Connect
+                            </button>
+                        )}
                     </div>
                     
                     <button 

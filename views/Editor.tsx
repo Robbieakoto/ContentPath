@@ -57,14 +57,14 @@ export const Editor: React.FC<EditorProps> = ({ draftId, onClose }) => {
   const handleSave = () => {
     if (!draft) return;
     setIsSaving(true);
-    const updated = { ...draft, content, status: ContentStatus.DRAFT };
+    const updated = { ...draft, content, status: draft.status };
     updateDraft(updated);
     setTimeout(() => setIsSaving(false), 500);
   };
 
   const handleBack = () => {
     if (draft) {
-      updateDraft({ ...draft, content, status: ContentStatus.DRAFT });
+      updateDraft({ ...draft, content, status: draft.status });
     }
     onClose();
   };

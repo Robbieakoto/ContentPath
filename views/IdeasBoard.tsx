@@ -5,6 +5,7 @@ import { Plus, X, Tag as TagIcon, Sparkles, Loader2, FileText, Linkedin, Twitter
 import { ContentCategory, ContentStatus, Platform, Template } from '../types';
 import { CATEGORIES, TEMPLATES } from '../constants';
 import { generateIdeaSuggestions } from '../services/geminiService';
+import { addEventToGoogleCalendar } from '../services/googleCalendarService';
 
 interface IdeasBoardProps {
   onEditDraft: (id: string) => void;
@@ -13,7 +14,7 @@ interface IdeasBoardProps {
 }
 
 export const IdeasBoard: React.FC<IdeasBoardProps> = ({ onEditDraft, activeTab, onTabChange }) => {
-  const { ideas, drafts, addIdea, deleteIdea, deleteDraft, convertToDraft, createDraftFromTemplate } = useAppStore();
+  const { ideas, drafts, addIdea, deleteIdea, deleteDraft, convertToDraft, createDraftFromTemplate, scheduleIdea } = useAppStore();
   const [isModalOpen, setModalOpen] = useState(false);
   
   // Brainstorm Modal State
@@ -55,6 +56,25 @@ export const IdeasBoard: React.FC<IdeasBoardProps> = ({ onEditDraft, activeTab, 
     // Switch tab to drafts so when user comes back, they are in the right place
     onTabChange('drafts');
     onEditDraft(draftId);
+  };
+
+  const handleSchedule = async (id: string, date: number, platform: Platform) => {
+    const idea = ideas.find(i => i.id === id);
+    if (!idea) return;
+
+    try {
+      // Try to add to Google Calendar if connected
+      const isConnected = !!localStorage.getItem('google_calendar_tokens');
+      if (isConnected) {
+        await addEventToGoogleCalendar(idea.title, date, platform);
+      }
+    } catch (error) {
+      console.error("Failed to add to Google Calendar", error);
+      // We still schedule it internally even if Google Calendar fails
+    }
+
+    scheduleIdea(id, date, platform);
+    onTabChange('drafts');
   };
 
   const handleUseTemplate = (t: Template, platform: Platform) => {
@@ -145,6 +165,7 @@ export const IdeasBoard: React.FC<IdeasBoardProps> = ({ onEditDraft, activeTab, 
                     idea={idea} 
                     onConvert={handleConvert} 
                     onDelete={deleteIdea} 
+                    onSchedule={handleSchedule}
                     />
                 ))}
                 </div>
