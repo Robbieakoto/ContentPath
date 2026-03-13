@@ -93,6 +93,15 @@ export const AuthView: React.FC = () => {
   const [mockEmail, setMockEmail] = useState<{subject: string, html: string} | null>(null);
   const [showEmailModal, setShowEmailModal] = useState(false);
 
+  const validatePassword = (password: string): string | null => {
+    if (password.length < 8) return "Password must be at least 8 characters long.";
+    if (!/[A-Z]/.test(password)) return "Password must contain at least one uppercase letter.";
+    if (!/[a-z]/.test(password)) return "Password must contain at least one lowercase letter.";
+    if (!/[0-9]/.test(password)) return "Password must contain at least one number.";
+    if (!/[^A-Za-z0-9]/.test(password)) return "Password must contain at least one special character.";
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -100,6 +109,15 @@ export const AuthView: React.FC = () => {
     setIsLoading(true);
 
     try {
+      if (viewMode === 'signup' || viewMode === 'forgot_reset') {
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+          setError(passwordError);
+          setIsLoading(false);
+          return;
+        }
+      }
+
       if (viewMode === 'login') {
         await login(email, password);
       } else if (viewMode === 'signup') {
@@ -241,6 +259,7 @@ export const AuthView: React.FC = () => {
                         className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="••••••••"
                         />
+                        <p className="text-xs text-slate-500 mt-2">Must be at least 8 characters and contain uppercase, lowercase, number, and special character.</p>
                     </div>
                     <button
                         type="submit"
@@ -313,6 +332,7 @@ export const AuthView: React.FC = () => {
                         className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="••••••••"
                         />
+                        <p className="text-xs text-slate-500 mt-2">Must be at least 8 characters and contain uppercase, lowercase, number, and special character.</p>
                     </div>
                     <button
                         type="submit"
