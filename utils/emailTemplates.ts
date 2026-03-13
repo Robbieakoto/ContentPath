@@ -1,5 +1,5 @@
 // 4. Build the email template
-export const generateWelcomeEmail = (userName: string): string => {
+export const generateWelcomeEmail = (userName: string, appUrl: string): string => {
   const appName = "ContentPath";
   const primaryColor = "#3B82F6"; // Calm Blue from your design
   const backgroundColor = "#F8FAFC";
@@ -42,7 +42,7 @@ export const generateWelcomeEmail = (userName: string): string => {
 
       <p>Ready to create your first post?</p>
       <div style="text-align: center;">
-        <a href="https://contentpath.app/dashboard" class="button">Go to Dashboard</a>
+        <a href="${appUrl}/dashboard" class="button">Go to Dashboard</a>
       </div>
       
       <p style="margin-top: 30px;">If you have any questions, simply reply to this email. We're here to help!</p>

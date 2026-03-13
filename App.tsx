@@ -126,8 +126,23 @@ const SettingsView = () => {
 
 const AppContent: React.FC = () => {
   const { user, isLoading } = useAuth();
-  const [activeView, setActiveView] = useState('dashboard');
+  
+  // Initialize activeView based on URL path
+  const initialView = window.location.pathname.replace('/', '') || 'dashboard';
+  const [activeView, setActiveView] = useState(
+    ['dashboard', 'ideas', 'calendar', 'engagement', 'settings'].includes(initialView) 
+      ? initialView 
+      : 'dashboard'
+  );
+  
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
+  
+  // Update URL when view changes
+  useEffect(() => {
+    if (user && !editingDraftId) {
+      window.history.pushState({}, '', `/${activeView}`);
+    }
+  }, [activeView, user, editingDraftId]);
   
   // State for IdeasBoard tab persistence
   const [ideasTab, setIdeasTab] = useState<'my-ideas' | 'drafts' | 'templates'>('my-ideas');

@@ -106,14 +106,23 @@ export const AuthView: React.FC = () => {
         // 1. Create User
         await signup(name, email, password);
         
-        // 2. Generate and "Send" Email
-        const html = generateWelcomeEmail(name);
-        setMockEmail({
-            subject: "Welcome to ContentPath! 🚀",
-            html: html
-        });
+        // 2. Generate and Send Email
+        const appUrl = window.location.origin;
+        const html = generateWelcomeEmail(name, appUrl);
+        
+        try {
+          await fetch('/api/auth/send-welcome-email', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email, name, html }),
+          });
+        } catch (e) {
+          console.error("Failed to send welcome email", e);
+        }
 
-        setSuccessMsg(`Account created! We've sent a confirmation email to ${email}. Please log in.`);
+        setSuccessMsg(`Account created! We've sent a welcome email to ${email}. Please log in.`);
         
         // Switch to login mode but keep email filled
         setViewMode('login');

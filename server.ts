@@ -4,9 +4,12 @@ import cors from "cors";
 import path from "path";
 import { google } from "googleapis";
 import dotenv from "dotenv";
+import { Resend } from "resend";
 
 dotenv.config({ path: '.env.local' });
 dotenv.config();
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function startServer() {
   const app = express();
@@ -113,6 +116,33 @@ async function startServer() {
     } catch (error) {
       console.error("Error adding event to calendar:", error);
       res.status(500).json({ error: "Failed to add event to calendar" });
+    }
+  });
+
+  app.post("/api/auth/send-welcome-email", async (req, res) => {
+    const { email, name, html } = req.body;
+    
+    if (!email || !html) {
+      return res.status(400).json({ error: "Missing email or html content" });
+    }
+
+    try {
+      if (!process.env.RESEND_API_KEY) {
+        console.warn("RESEND_API_KEY is not set. Skipping email send.");
+        return res.json({ success: true, simulated: true });
+      }
+
+      const data = await resend.emails.send({
+        from: "ContentPath <onboarding@resend.dev>",
+        to: [email],
+        subject: "Welcome to ContentPath! 🚀",
+        html: html,
+      });
+
+      res.json({ success: true, data });
+    } catch (error) {
+      console.error("Error sending email:", error);
+      res.status(500).json({ error: "Failed to send email" });
     }
   });
 
